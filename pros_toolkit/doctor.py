@@ -12,7 +12,7 @@ from . import agents as ag
 from .core import Manifest, load_lock, state_dir
 
 COMMANDS = ("pros-plan", "pros-implement", "pros-review", "pros-audit", "pros-design", "pros-graph",
-            "pros-test-web", "pros-test-mobile", "pros-test-components", "pros-tokens")
+            "pros-test-web", "pros-test-mobile", "pros-test-components", "pros-tokens", "pros-egm")
 
 
 def find(name: str) -> str:
@@ -53,7 +53,7 @@ def check_agents(report: Report, manifest: Manifest) -> None:
         for directory in agent.skills_dirs:
             missing = [name for name in COMMANDS if not (directory / name / "SKILL.md").exists()]
             report("fail" if missing else "ok",
-                   f"  {directory}: " + (f"missing {', '.join(missing)}" if missing else "all 10 commands present"))
+                   f"  {directory}: " + (f"missing {', '.join(missing)}" if missing else f"all {len(COMMANDS)} commands present"))
         for path in (agent.rules_block, agent.rules_file, agent.codex_rules, agent.ask_settings):
             if path:
                 report("ok" if path.exists() else "fail", f"  {path}")

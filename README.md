@@ -134,6 +134,7 @@ These work in every repo.
 | `/pros-test-mobile` | Runs Maestro. | `/pros-test-mobile` |
 | `/pros-test-components` | Runs React Native Testing Library tests. | `/pros-test-components` |
 | `/pros-tokens` | Reports token usage. | `/pros-tokens` |
+| `/pros-egm` | Picks the right [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) command for big designs. Needs the EGM plugin, installed separately. | `/pros-egm review docs/designs/webhooks.md` |
 
 The `pros-` prefix keeps your built-in `/plan`, `/review` and `/design` working.
 

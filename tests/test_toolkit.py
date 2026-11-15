@@ -68,7 +68,7 @@ class Generated(unittest.TestCase):
 
     def test_tests_and_reports_are_manual(self):
         for name in ("pros-test-web", "pros-test-mobile", "pros-test-components", "pros-review",
-                     "pros-audit", "pros-tokens"):
+                     "pros-audit", "pros-tokens", "pros-egm"):
             self.assertIn("disable-model-invocation: true", (ROOT / "skills" / name / "SKILL.md").read_text())
 
 
