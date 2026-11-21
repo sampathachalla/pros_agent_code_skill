@@ -196,3 +196,13 @@ Enforcement matches command text, so it can be missed. A script that calls Playw
 ## License
 
 MIT, for this repository's own files. Upstream projects are downloaded during install, keep their own licenses, and aren't redistributed here.
+
+
+## EGM Installation Command
+codex plugin marketplace add google/elephant-goldfish-model
+codex plugin add egm@egm
+
+claude plugin marketplace add google/elephant-goldfish-model
+claude plugin install egm@egm
+
+agy plugin install https://github.com/google/elephant-goldfish-model
