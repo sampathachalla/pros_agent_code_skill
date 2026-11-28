@@ -1,94 +1,188 @@
 # Pros Agent Code Skill Toolkit (V2)
 
-### What is Pros Toolkit?
+One global setup for coding agents. Install once per machine and **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and **Gemini CLI** share 18 `pros-*` workflows, 4 standalone upstream skills, coding/security/testing rules, and a SkillSpector security gate across every project.
 
-One global setup for coding agents. Install once per machine and **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and **Gemini CLI** share 18 `pros-*` workflows, 4 standalone upstream skills, coding/security/testing rules, and a SkillSpector security gate across every repository.
+## Table of Contents
 
-### Quick Start
+1. [Quick Start](#1-quick-start)
+2. [Custom Pros Skills (18)](#2-custom-pros-skills--18)
+3. [Standalone Upstream Skills (4)](#3-standalone-upstream-skills--4)
+4. [Project-Specific Spec Kit Commands (9)](#4-project-specific-spec-kit-commands--9)
+5. [Toolkit CLI Commands (17)](#5-toolkit-cli-commands--17)
+6. [Integration Reference (7)](#6-integration-reference)
+7. [Common Management Examples](#7-common-management-examples)
+8. [Security, Compatibility & Documentation](#8-security-compatibility--documentation)
 
-**Step 1: Install once per machine**
+---
 
-```sh
-git clone https://github.com/sampathachalla/pros_agent_code_skill.git
-cd pros_agent_code_skill
+## 1. Quick Start
+
+```bash
+# Once per machine (macOS / Linux)
 ./scripts/install.sh
-```
 
-Windows (PowerShell, untested): `.\scripts\install.ps1`
-
-**Step 2: Initialize once per project** (sets up `.pros/project.json`, Cursor rules, and Spec Kit for all installed agents; pass `--skip-speckit` to opt out)
-
-```sh
+# Once per project
 cd my-project
 pros init
 ```
 
-**Step 3: Open your coding agent** and invoke `/pros-<skill>` (or `$pros-<skill>` in Codex).
+Windows (PowerShell, untested): `.\scripts\install.ps1`
 
-### Skill Cheat Sheet
+`pros init` detects your repository stack, creates `.pros/project.json` and `.cursor/rules/pros-toolkit.mdc`, and **automatically initializes Spec Kit** for your installed coding agents—making both global skills and the 9 project-specific Spec Kit commands available immediately. Pass `pros init --skip-speckit` to opt out.
 
-**18 Custom Pros Skills** (`skills/`):
+---
 
-| Skill | Purpose | Skill | Purpose |
-|---|---|---|---|
-| `pros-setup` | Inspect stack & recommend setup | `pros-audit` | Whole-repo quality audit |
-| `pros-plan` | Feature planning & Spec Kit routing | `pros-security` | Threat model & security audit |
-| `pros-design` | Web (`hallmark`) & mobile (`mobile-design`) UI | `pros-release` | Release readiness & rollback |
-| `pros-implement` | Minimal incremental implementation | `pros-graph` | Graphify code relationship queries |
-| `pros-debug` | Systematic root-cause debugging | `pros-tokens` | Local token usage & cost report |
-| `pros-test-web` | Playwright tests & browser QA | `pros-context` | Context engineering & opt-in Headroom |
-| `pros-test-mobile` | Maestro mobile flows | `pros-egm` | Elephant-Goldfish Model spec review |
-| `pros-test-components` | React / RN component tests | `pros-learn` | Local observations & skill proposals |
-| `pros-review` | Diff review & patch-risk check | `mobile-design` | Auto React Native / Expo UI guide |
+## 2. Custom Pros Skills — 18
 
-**4 Standalone Upstream Skills** (installed globally): `karpathy-guidelines`, `hallmark`, `mcp-builder`, `skill-creator`.
+Invoke these in your coding agent's chat (`/name` in Claude Code, Cursor, Antigravity, Gemini CLI; `$name` in Codex). All except `pros-graph` and `mobile-design` are manual commands (`disable-model-invocation: true`).
 
-**9 Project-Specific Spec Kit Commands** (after `specify init`): `/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-checklist`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`.
+| Skill | Purpose |
+|---|---|
+| `pros-plan` | Plan a feature without changing code; clarifies requirements, domain types, and routes to Spec Kit when requested. |
+| `pros-implement` | Implement a task with the smallest change, following Karpathy Guidelines and conditional React/Next.js checks. |
+| `pros-review` | Review changed code (`git diff`) with Ponytail, patch-risk checks, and conditional frontend performance review. |
+| `pros-audit` | Audit a whole repository with Ponytail for architecture, quality, and technical debt (delegates deep security to `pros-security`). |
+| `pros-design` | Apply `hallmark` + `impeccable` critique on web UI or `mobile-design` on React Native/Expo. |
+| `pros-graph` | Inspect codebase relationships with Graphify (auto-activates for large repo exploration). |
+| `pros-test-web` | Run the project's Playwright tests and browser QA checks on explicit request. |
+| `pros-test-mobile` | Run the project's Maestro mobile flows on explicit request. |
+| `pros-test-components` | Run React / React Native Testing Library component tests (Jest or Vitest). |
+| `pros-tokens` | Report local session token usage and estimated costs (`token-usage` + `ccusage`). |
+| `pros-egm` | Route large architectural specs and fresh-subagent reviews to Google's Elephant-Goldfish Model (EGM) plugin. |
+| `pros-security` | Perform read-only security audits, threat modeling, diff scans, and fix verification. |
+| `pros-debug` | Run systematic root-cause debugging and minimal regression fixes without speculative changes. |
+| `pros-release` | Run release readiness checks, changelog drafting, and rollback planning (requires explicit approval before push/publish). |
+| `pros-learn` | Capture recurring engineering lessons and user corrections locally, and propose skill improvements via `skill-creator`. |
+| `pros-setup` | Inspect a repository stack and recommend missing project configurations using `pros init` and `pros integrations`. |
+| `pros-context` | Optimize large tool outputs/logs and guide opt-in Headroom compression. |
+| `mobile-design` | Auto-activating design guidance for React Native and Expo screens. |
 
-### Manage Skills
+---
 
-```sh
-# Enable or disable all skills (project-level by default; add --global for machine-wide)
+## 3. Standalone Upstream Skills — 4
+
+Installed globally into agent skill folders (`install: "skill"` in `toolkit.lock.json`):
+
+| Skill | Purpose | Upstream Repository |
+|---|---|---|
+| `karpathy-guidelines` | Apply disciplined coding practices, simplicity, and focused changes. | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) |
+| `hallmark` | Improve frontend web design quality and visual polish. | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) |
+| `mcp-builder` | Build Model Context Protocol (MCP) servers and integrations. | [anthropics/skills](https://github.com/anthropics/skills) |
+| `skill-creator` | Create, improve, and evaluate coding-agent skills. | [anthropics/skills](https://github.com/anthropics/skills) |
+
+---
+
+## 4. Project-Specific Spec Kit Commands — 9
+
+Automatically initialized per repository by `pros init` (via `specify-cli`). Command invocation syntax varies by agent (e.g., `/speckit-plan` or `$speckit-plan` in Codex; `/speckit.plan` in Gemini CLI).
+
+| Command | Purpose |
+|---|---|
+| `speckit-constitution` | Establish project principles and development rules. |
+| `speckit-specify` | Define feature requirements and expected behavior. |
+| `speckit-clarify` | Optional: resolve ambiguous or incomplete requirements. |
+| `speckit-plan` | Create a technical implementation plan. |
+| `speckit-checklist` | Optional: generate requirements-quality checklists. |
+| `speckit-tasks` | Break implementation plans into actionable tasks. |
+| `speckit-analyze` | Optional: check consistency across specifications, plans, and tasks. |
+| `speckit-implement` | Execute implementation tasks. |
+| `speckit-converge` | Reconcile specifications and implementation until converged. |
+
+Recommended workflow: `speckit-constitution` (once) → `speckit-specify` → `speckit-plan` → `speckit-tasks` → `speckit-implement` → `speckit-converge` (`clarify`, `checklist`, and `analyze` are optional).
+
+---
+
+## 5. Toolkit CLI Commands — 17
+
+Run these in your terminal (`pros <command> --help` for options):
+
+| Command | Scope | Purpose |
+|---|---|---|
+| `pros install` | Global | Install or refresh the global toolkit across detected or selected agents. |
+| `pros init` | Project | Initialize `.pros/project.json`, Cursor rules, and Spec Kit in the current repo. |
+| `pros deinit` | Project | Remove toolkit-managed project config while preserving code, specs, and user rules. |
+| `pros list` | Global / Project | List skills and their effective states (`--global`, `--agent`, `--json`). |
+| `pros status` | Global / Project | Display skill counts, project init status, and overrides (`--global`, `--agent`, `--json`). |
+| `pros enable` | Global / Project | Enable individual, multiple, or `--all` skills (`--global`, `--agent`). |
+| `pros disable` | Global / Project | Disable individual, multiple, or `--all` skills (`--global`, `--agent`). |
+| `pros reset` | Project | Clear project-level enable/disable overrides and restore inherited defaults. |
+| `pros integrations` | Project | `list`, `enable`, or `disable` project integrations. |
+| `pros doctor` | Global | Diagnose agents, skill links, upstream verification stamps, and tool versions. |
+| `pros validate` | Global | Re-run the built-in static gate and NVIDIA SkillSpector on upstream resources. |
+| `pros update` | Global | Pull the latest toolkit and reinstall (`--item <id>` for one upstream resource). |
+| `pros check-updates` | Global | Check remote upstream commits without modifying local files. |
+| `pros verify-pins` | Maintainer | Fetch every upstream pin and compare against `toolkit.lock.json`. |
+| `pros rollback` | Global | Restore previous verified upstream snapshots (`--list`, `--item <id>`, `--all`). |
+| `pros tokens` | Global | Report local session token usage and estimated costs (`--agent`, `--since`, `--session`). |
+| `pros uninstall` | Global | Reverse the global install and restore exact previous config bytes. |
+
+---
+
+## 6. Integration Reference
+
+| Integration | Mode | Purpose |
+|---|---|---|
+| **Spec Kit** | Auto-initialized by `pros init` | Specification-driven development (`/speckit-*`). |
+| **Graphify** | Manual (`graphify update .`) | Codebase relationship and architecture analysis (`pros-graph`). |
+| **Playwright** | Auto-detected from `package.json` | Browser and web application testing (`pros-test-web`). |
+| **Maestro** | Optional (`--with-maestro`) | Mobile application testing (`pros-test-mobile`). |
+| **EGM** | Optional external plugin | Large spec drafting and fresh-subagent design review (`pros-egm`). |
+| **Headroom** | Optional (`--with-headroom`, disabled by default) | Context compression (`pros-context`); never proxies traffic automatically. |
+| **Task Observer** | Manual, local-only | Workflow observation and skill improvement proposals (`pros-learn`). |
+
+---
+
+## 7. Common Management Examples
+
+```bash
+# List skills and project status
+pros list
+pros status
+
+# Enable or disable all project skills
+pros enable --all
+pros disable --all
+
+# Enable or disable all global skills
 pros enable --all --global
 pros disable --all --global
-pros enable pros-plan pros-implement
+
+# Manage an individual skill
+pros enable pros-design
 pros disable pros-design
 
-# Agent-specific management (claude | codex | cursor | antigravity | gemini)
-pros enable --all --global --agent codex
-pros disable --all --global --agent claude
+# Manage skills for a specific agent (claude | codex | cursor | antigravity | gemini)
 pros disable pros-design --agent cursor
-pros status --agent gemini --json
 
-# Project overrides, reset, integrations, and deinit
-pros reset
+# Manage integrations
 pros integrations list
-pros integrations enable graphify
-pros deinit
+pros integrations enable speckit
+pros integrations disable speckit
+
+# Initialize without Spec Kit
+pros init --skip-speckit
+
+# Validate and maintain
+pros doctor
+pros validate --require-skillspector
+pros check-updates
+pros update
 ```
 
-### Maintenance
+> **Note:** Global `enable`/`disable` updates actual skill symlinks (Codex and Cursor share `~/.agents/skills`). Project-level `enable`/`disable` updates `.pros/project.json` and is **advisory** where an agent only discovers skills globally.
 
-```sh
-pros doctor                              # verify agents, skills, and tools
-pros list --global                       # list global skill states
-pros status --json                       # machine-readable project status
-pros validate --require-skillspector     # re-run SkillSpector + static gate
-pros check-updates                       # check remote upstream commits
-pros update                              # pull and reinstall
-pros rollback --list                     # list saved backup snapshots
-pros rollback --item <id>                # restore previous verified upstream
-pros tokens --agent claude --since 7d    # local token usage report
-pros uninstall                           # reverse global install
-```
+---
 
-### Documentation
+## 8. Security, Compatibility & Documentation
 
-- [CLI Command Reference](docs/CLI-REFERENCE.md)
-- [Skill Management, Precedence & Integrations](docs/SKILL-MANAGEMENT.md)
-- [Agent Compatibility Matrix](docs/architecture/agent-compatibility.md)
-- [Skill Responsibilities](docs/architecture/skill-responsibilities.md) & [Orchestration](docs/architecture/skill-orchestration.md)
-- [Security Gate](docs/integration/security-gate.md) & [Security Triage Report](docs/analysis/upstream-security-triage.md)
-- [Upstream Capability Matrix](docs/analysis/upstream-capability-matrix.md) & [Upstream Management](docs/integration/upstream-management.md)
-- [Optional Runtimes: Context Optimization](docs/integration/context-optimization.md) & [Continuous Improvement](docs/integration/continuous-improvement.md)
+- All 15 upstream resources are pinned by commit SHA and `tree_sha256` in [toolkit.lock.json](toolkit.lock.json) and validated by [security_gate.py](pros_toolkit/security_gate.py) + NVIDIA SkillSpector (`--no-llm`).
+- [CLI Command Reference](docs/CLI-REFERENCE.md) | [Skill Management & Precedence](docs/SKILL-MANAGEMENT.md)
+- [Agent Compatibility Matrix](docs/architecture/agent-compatibility.md) | [Skill Responsibilities](docs/architecture/skill-responsibilities.md)
+- [Security Gate](docs/integration/security-gate.md) | [Security Triage Report](docs/analysis/upstream-security-triage.md)
+- [Upstream Capability Matrix](docs/analysis/upstream-capability-matrix.md) | [Upstream Management](docs/integration/upstream-management.md)
+- [Context Optimization](docs/integration/context-optimization.md) | [Continuous Improvement](docs/integration/continuous-improvement.md)
 - [Usage](docs/usage.md) | [Compatibility](docs/compatibility.md) | [Troubleshooting](docs/troubleshooting.md)
+
+## License
+
+MIT for this repository's own files. Upstream projects are downloaded during install, keep their own licenses, and are not redistributed here.
