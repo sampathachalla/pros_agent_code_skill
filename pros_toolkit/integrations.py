@@ -3,13 +3,94 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
+import sys
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
+from . import agents as ag
 from .config import find_repo_root, load_project_config, save_project_config
-from .core import state_dir
+from .core import Manifest, state_dir
 
 INTEGRATIONS = ("speckit", "graphify", "playwright", "maestro", "egm", "headroom", "task-observer")
+SPECKIT_KEYS = {
+    "claude": "claude",
+    "codex": "codex",
+    "cursor": "cursor-agent",
+    "antigravity": "agy",
+    "gemini": "gemini",
+}
+
+
+def _find_specify() -> str:
+    local_bin = str(Path.home() / ".local" / "bin")
+    import os
+    path = f"{os.environ.get('PATH', '')}{os.pathsep}{local_bin}"
+    return shutil.which("specify", path=path) or ""
+
+
+def _speckit_agents(requested: Optional[List[str]] = None) -> List[str]:
+    if requested:
+        return [SPECKIT_KEYS[a] for a in requested if a in SPECKIT_KEYS]
+    manifest = Manifest()
+    ids = manifest.agents or [a.id for a in ag.all_agents() if a.detected] or ["claude"]
+    keys = []
+    for aid in ids:
+        k = SPECKIT_KEYS.get(aid)
+        if k and k not in keys:
+            keys.append(k)
+    return keys or ["claude"]
+
+
+def init_speckit(root: Path, agents: Optional[List[str]] = None, dry_run: bool = False) -> Dict[str, object]:
+    """Initialize Spec Kit for all applicable coding agents without overwriting existing specs."""
+    exe = _find_specify()
+    if not exe:
+        return {"ok": False, "skipped": True, "reason": "specify CLI not found"}
+    keys = _speckit_agents(agents)
+    script = "ps" if sys.platform == "win32" else "sh"
+    already = (root / ".specify").is_dir()
+    if dry_run:
+        return {"ok": True, "dry_run": True, "already_initialized": already, "integrations": keys}
+
+    installed: List[str] = []
+    errors: List[str] = []
+    if not already:
+        first = keys[0]
+        cmd = [exe, "init", "--here", "--non-interactive", "--ignore-agent-tools", "--integration", first, "--script", script]
+        if any(root.iterdir()):
+            cmd.append("--force")
+        res = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, timeout=120)
+        if res.returncode == 0:
+            installed.append(first)
+        else:
+            errors.append(f"{first}: {(res.stderr or res.stdout).strip()[-200:]}")
+        rest = keys[1:]
+    else:
+        rest = keys
+
+    # Install additional agent integrations without overwriting existing .specify/ specs
+    marker_dirs = {
+        "claude": root / ".claude" / "skills",
+        "codex": root / ".agents" / "skills",
+        "cursor-agent": root / ".cursor" / "skills",
+        "agy": root / ".agents" / "skills",
+        "gemini": root / ".gemini" / "commands",
+    }
+    for key in rest:
+        mdir = marker_dirs.get(key)
+        if mdir and mdir.exists() and any(mdir.glob("speckit*")):
+            continue
+        cmd = [exe, "integration", "install", key, "--script", script]
+        if key in ("agy", "claude", "codex", "cursor-agent", "gemini"):
+            cmd.append("--force")
+        res = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, timeout=120)
+        if res.returncode == 0:
+            installed.append(key)
+        else:
+            errors.append(f"{key}: {(res.stderr or res.stdout).strip()[-200:]}")
+
+    return {"ok": len(errors) == 0, "already_initialized": already, "installed": installed, "errors": errors}
 
 
 def _pkg_deps(root: Path) -> dict:
@@ -96,7 +177,10 @@ def cmd_integrations(args) -> int:
             print(msg)
         return 1
 
+    extra = {}
     if not dry_run:
+        if enable and name == "speckit":
+            extra["speckit"] = init_speckit(root)
         pcfg = load_project_config(root)
         pcfg.setdefault("integrations", {})[name] = enable
         save_project_config(pcfg, root)
@@ -105,7 +189,7 @@ def cmd_integrations(args) -> int:
     if not enable and name in ("speckit", "graphify", "egm"):
         note = f"Existing {name} data preserved."
     if getattr(args, "json", False):
-        print(json.dumps({"ok": True, "integration": name, "enabled": enable, "dry_run": dry_run, "note": note}, indent=2))
+        print(json.dumps({"ok": True, "integration": name, "enabled": enable, "dry_run": dry_run, "note": note, **extra}, indent=2))
         return 0
     print(("Would " if dry_run else "") + f"{'enable' if enable else 'disable'} {name}." + (f" {note}" if note else ""))
     return 0

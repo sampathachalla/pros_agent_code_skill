@@ -102,6 +102,7 @@ def parser() -> argparse.ArgumentParser:
     add_yes(repo)
     repo.add_argument("path", nargs="?", default=".")
     repo.add_argument("--status", action="store_true", help="inspect project initialization status")
+    repo.add_argument("--skip-speckit", action="store_true", help="skip automatic Spec Kit initialization")
     repo.add_argument("--remove", action="store_true", help="alias for deinit")
 
     de = add("deinit", deinit, "remove toolkit-managed project config", json_out=True)

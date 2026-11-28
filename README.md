@@ -16,7 +16,7 @@ cd pros_agent_code_skill
 
 Windows (PowerShell, untested): `.\scripts\install.ps1`
 
-**Step 2: Initialize once per project**
+**Step 2: Initialize once per project** (sets up `.pros/project.json`, Cursor rules, and Spec Kit for all installed agents; pass `--skip-speckit` to opt out)
 
 ```sh
 cd my-project

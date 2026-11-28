@@ -117,7 +117,7 @@ class V2ManagementAndInit(unittest.TestCase):
         self.assertFalse((self.repo / ".pros" / "project.json").exists())
 
         # Init detects stack & monorepo, writes config & cursor rule
-        init1 = self._pros("init", "--yes", "--json")
+        init1 = self._pros("init", "--yes", "--skip-speckit", "--json")
         self.assertEqual(init1.returncode, 0)
         self.assertTrue(json.loads(init1.stdout)["changed"])
         cfg = json.loads((self.repo / ".pros" / "project.json").read_text())
@@ -125,7 +125,7 @@ class V2ManagementAndInit(unittest.TestCase):
         self.assertIn("react", cfg["stack"]["frameworks"])
 
         # Repeated init is idempotent
-        init2 = self._pros("init", "--yes", "--json")
+        init2 = self._pros("init", "--yes", "--skip-speckit", "--json")
         self.assertFalse(json.loads(init2.stdout)["changed"])
 
         # Preserve user spec & source on deinit
