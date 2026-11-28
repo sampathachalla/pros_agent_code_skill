@@ -11,7 +11,7 @@ from typing import List, Optional
 
 from .core import REPO
 
-SUPPORTED = ("claude", "codex", "cursor", "antigravity")
+SUPPORTED = ("claude", "codex", "cursor", "antigravity", "gemini")
 
 
 def claude_home() -> Path:
@@ -93,6 +93,13 @@ def all_agents() -> List[Agent]:
             else "instructions only: install agy for enforced ask rules",
             rules_file=gemini / "config" / "rules" / "pros-toolkit.md",
             ask_settings=agy_dir / "settings.json" if has_agy else None,
+        ),
+        Agent(
+            "gemini", "Gemini CLI",
+            _evidence(["gemini"], [gemini / "GEMINI.md"], []),
+            [gemini / "skills"],
+            "instructions only: no documented global permission file",
+            rules_block=gemini / "GEMINI.md",
         ),
     ]
 

@@ -13,8 +13,9 @@ Make no code changes.
 
 1. Read only the code the feature touches. Use pros-graph if `graphify-out/graph.json` exists.
 2. Check what the project already has that can be reused.
-3. Write the plan: goal, files to change, steps, risks, open questions, and how to verify it.
-4. Keep it to the smallest design that meets the goal, then stop for approval.
+3. Clarify ambiguous requirements, identify domain boundaries/types, and list testable requirements before committing to a design. When deeper requirements or domain modeling is needed, consult `~/.pros-toolkit/upstream/mattpocock-engineering/skills/engineering/grill-with-docs/SKILL.md` or `domain-modeling/SKILL.md`.
+4. Write the plan: goal, files to change, steps, architecture/maintainability trade-offs, risks, open questions, and how to verify it.
+5. Keep it to the smallest design that meets the goal, then stop for approval.
 
 ## Spec Kit
 

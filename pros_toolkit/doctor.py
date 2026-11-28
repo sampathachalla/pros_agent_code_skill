@@ -12,7 +12,8 @@ from . import agents as ag
 from .core import Manifest, load_lock, state_dir
 
 COMMANDS = ("pros-plan", "pros-implement", "pros-review", "pros-audit", "pros-design", "pros-graph",
-            "pros-test-web", "pros-test-mobile", "pros-test-components", "pros-tokens", "pros-egm")
+            "pros-test-web", "pros-test-mobile", "pros-test-components", "pros-tokens", "pros-egm",
+            "pros-security", "pros-debug", "pros-release", "pros-learn", "pros-setup", "pros-context")
 
 
 def find(name: str) -> str:
@@ -67,7 +68,19 @@ def check_skills(report: Report) -> None:
     for item in load_lock()["upstream"]:
         stamp = state_dir() / "upstream" / f"{item['id']}.verified"
         good = stamp.exists() and stamp.read_text().strip() == item["tree_sha256"]
-        report("ok" if good else "warn", f"{item['id']}: {'verified at ' + item['commit'][:7] if good else 'not installed'}")
+        scan_file = state_dir() / "scans" / f"{item['id']}.json"
+        scan_note = ""
+        if scan_file.exists():
+            scan = json.loads(scan_file.read_text(encoding="utf-8"))
+            scan_note = f", scan={'pass' if scan.get('passed') else 'FAIL'} ({scan.get('scanner', 'builtin')})"
+        report("ok" if good else "warn",
+               f"{item['id']}: {'verified at ' + item['commit'][:7] + scan_note if good else 'not installed'}")
+    sp = find("skillspector")
+    report("ok" if sp else "info",
+           f"skillspector: {'available' if sp else 'not installed (using built-in static gate)'}")
+    hr_venv = state_dir() / "venv-headroom" / "bin" / "python"
+    hr = find("headroom") or (str(hr_venv) if hr_venv.exists() else "")
+    report("info", f"headroom-ai: {'available (opt-in)' if hr else 'not installed (optional: pros install --with-headroom)'}")
 
 
 def check_tools(report: Report) -> None:

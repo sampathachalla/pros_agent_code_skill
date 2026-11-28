@@ -1,0 +1,23 @@
+# Skill Orchestration & Lifecycle
+
+## Intended Development Lifecycle
+
+```
+pros-setup -> pros-plan -> [pros-design] -> pros-implement -> pros-test-* -> pros-review -> [pros-security | pros-audit] -> pros-release
+```
+
+Supporting capabilities (invoked only when needed):
+- `pros-debug`: Bug investigation and root-cause analysis.
+- `pros-graph`: Codebase relationship queries.
+- `pros-context`: Optional context optimization (`Headroom`).
+- `pros-egm`: Large-scale architectural spec & design review.
+- `pros-tokens`: Local token usage and cost reporting.
+- `pros-learn`: Authorized retrospective and skill improvement proposals.
+
+## Non-Mandatory Pipeline Principle
+
+Small tasks invoke only the relevant skill:
+- Small CSS/UI tweak -> `pros-implement` (no `pros-plan` or `pros-security`).
+- Bug report -> `pros-debug` before `pros-implement`.
+- Security-sensitive change -> `pros-review` delegates deep checks to `pros-security`.
+- Circular delegation is prohibited: `pros-audit` delegates security to `pros-security`, never the reverse.

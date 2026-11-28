@@ -15,7 +15,8 @@ from typing import Dict, List, Optional
 from . import agents as ag
 from .core import (REPO, Change, Manifest, apply_change, ensure_dir, load_lock, merge_ask, read, revert_file,
                    sha256, state_dir, upsert_block)
-from .upstream import sync_item
+from .security_gate import evaluate_security
+from .upstream import check_remote_updates, list_backups, rollback_item, sync_item
 
 MARKER = ".pros-toolkit"  # marks a copied skill on systems without symlinks
 OPENAI_YAML = "policy:\n  allow_implicit_invocation: false\n"
@@ -57,15 +58,51 @@ def is_manual(skill_dir: Path) -> bool:
     return re.search(r"^disable-model-invocation:\s*true\s*$", text, re.M) is not None
 
 
+def select_items(lock: dict, profile: str = "all", item_id: Optional[str] = None) -> List[dict]:
+    items = lock["upstream"]
+    if item_id:
+        matched = [item for item in items if item["id"] == item_id]
+        if not matched:
+            raise SystemExit(f"Unknown upstream item: {item_id}")
+        return matched
+    if not profile or profile == "all":
+        return items
+    wanted = {p.strip() for p in profile.split(",") if p.strip()}
+    known = set(lock.get("profiles", {}))
+    unknown = wanted - known
+    if unknown:
+        raise SystemExit(f"Unknown profiles: {', '.join(sorted(unknown))}. Choose from {', '.join(sorted(known))}.")
+    return [item for item in items if item.get("profile", "core") in wanted]
+
+
+SAFE_ENV_ALLOWLIST = (
+    '("PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", '
+    '"TMPDIR", "TEMP", "TMP", "CLAUDE_CONFIG_DIR", "ANTHROPIC_API_KEY")'
+)
+
+
+def _harden_skill_creator(skill_dir: Path) -> None:
+    """Restrict skill-creator eval subprocess env to an explicit allowlist."""
+    old = '{k: v for k, v in os.environ.items() if k != "CLAUDECODE"}'
+    new = f'{{k: os.environ[k] for k in {SAFE_ENV_ALLOWLIST} if k in os.environ}}'
+    for rel in ("scripts/improve_description.py", "scripts/run_eval.py"):
+        target = skill_dir / rel
+        if target.is_file():
+            text = target.read_text(encoding="utf-8")
+            if old in text:
+                target.write_text(text.replace(old, new), encoding="utf-8")
+
+
 def build_skills(items: List[dict]) -> List[str]:
-    """Regenerate ~/.pros-toolkit/skills from local and verified upstream skills."""
+    """Regenerate ~/.pros-toolkit/skills atomically from local and verified upstream skills."""
     root = state_dir() / "skills"
-    if root.exists():
-        shutil.rmtree(root)
-    root.mkdir(parents=True)
+    staged = state_dir() / "skills.staging"
+    if staged.exists():
+        shutil.rmtree(staged)
+    staged.mkdir(parents=True)
     names = []
     for source in sorted(p for p in (REPO / "skills").iterdir() if (p / "SKILL.md").exists()):
-        target = root / source.name
+        target = staged / source.name
         shutil.copytree(str(source), str(target))
         if is_manual(target):
             (target / "agents").mkdir(exist_ok=True)
@@ -73,8 +110,14 @@ def build_skills(items: List[dict]) -> List[str]:
         names.append(source.name)
     for item in items:
         if item["install"] == "skill":
-            shutil.copytree(str(state_dir() / "upstream" / item["id"]), str(root / item["id"]))
+            dest = staged / item["id"]
+            shutil.copytree(str(state_dir() / "upstream" / item["id"]), str(dest))
+            if item["id"] == "skill-creator":
+                _harden_skill_creator(dest)
             names.append(item["id"])
+    if root.exists():
+        shutil.rmtree(root)
+    staged.rename(root)
     return names
 
 
@@ -261,11 +304,13 @@ def install(args) -> int:
     if not confirm(args, pending):
         return 1
 
-    items = [] if args.skip_upstream else lock["upstream"]
+    items = [] if args.skip_upstream else select_items(lock, getattr(args, "profile", "all"))
+    require_sp = getattr(args, "require_skillspector", False)
+    semantic = getattr(args, "semantic", False)
     try:
         for item in items:
             print(f"Verifying {item['id']}")
-            sync_item(item)
+            sync_item(item, require_skillspector=require_sp, semantic=semantic)
     except (ValueError, subprocess.CalledProcessError) as error:
         print(f"Stopped before changing agent config: {error}")
         return 1
@@ -289,6 +334,9 @@ def install(args) -> int:
         if args.with_maestro:
             messages += install_maestro(lock["maestro"], manifest)
             manifest.save()
+        if getattr(args, "with_headroom", False):
+            messages += install_headroom(manifest)
+            manifest.save()
 
     print(f"\nInstalled {len(names)} skills for {len(selected)} agents.")
     for path in conflicts:
@@ -303,6 +351,14 @@ def install(args) -> int:
 
 
 def update(args) -> int:
+    if getattr(args, "item", None):
+        lock = load_lock()
+        items = select_items(lock, item_id=args.item)
+        for item in items:
+            print(f"Updating {item['id']}")
+            sync_item(item, require_skillspector=getattr(args, "require_skillspector", False), force=True)
+        print(f"Updated {len(items)} item(s).")
+        return 0
     source = Manifest().source_repo
     if not source or not Path(source, ".git").exists():
         print("Clone not found. Clone the repo again and run scripts/install.sh.")
@@ -314,7 +370,105 @@ def update(args) -> int:
     command = [sys.executable, str(Path(source) / "pros.py"), "install"]
     command += ["--yes"] * args.yes + ["--dry-run"] * args.dry_run
     command += ["--with-maestro"] * ("maestro" in Manifest().tools)
+    if getattr(args, "profile", "all") != "all":
+        command += ["--profile", args.profile]
+    if getattr(args, "require_skillspector", False):
+        command += ["--require-skillspector"]
     return subprocess.run(command).returncode
+
+
+def validate(args) -> int:
+    lock = load_lock()
+    failed = 0
+    for item in lock["upstream"]:
+        dest = state_dir() / "upstream" / item["id"]
+        if not dest.exists():
+            print(f"[skip] {item['id']}: not installed")
+            continue
+        report = evaluate_security(
+            dest,
+            item,
+            require_skillspector=getattr(args, "require_skillspector", False),
+            semantic=getattr(args, "semantic", False),
+        )
+        status = "ok" if report.passed else "FAIL"
+        print(f"[{status}] {item['id']} ({report.scanner}, {len(report.findings)} findings)")
+        if not report.passed:
+            failed += 1
+    return 1 if failed else 0
+
+
+def list_installed(_args) -> int:
+    manifest = Manifest()
+    lock = load_lock()
+    skills_dir = state_dir() / "skills"
+    skills = sorted(p.name for p in skills_dir.iterdir() if p.is_dir()) if skills_dir.exists() else []
+    print(f"Agents: {', '.join(manifest.agents) or 'none'}")
+    print(f"Skills ({len(skills)}): {', '.join(skills) or 'none'}")
+    print("Upstream resources:")
+    for item in lock["upstream"]:
+        installed = (state_dir() / "upstream" / item["id"]).exists()
+        print(f"  - {item['id']} [{item.get('profile', 'core')}] ({'installed' if installed else 'not installed'})")
+    return 0
+
+
+def install_headroom(manifest: Manifest) -> List[str]:
+    """Install optional headroom-ai into an isolated venv without touching global Python or traffic."""
+    if not shutil.which("uv"):
+        return ["uv not found, skipped optional headroom-ai."]
+    venv = state_dir() / "venv-headroom"
+    py = venv / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    if not py.exists():
+        res = subprocess.run(["uv", "venv", str(venv)], capture_output=True, text=True)
+        if res.returncode != 0:
+            return [f"headroom venv failed: {res.stderr.strip()[-200:]}"]
+    res = subprocess.run(["uv", "pip", "install", "--python", str(py), "headroom-ai==0.45.0"],
+                         capture_output=True, text=True)
+    if res.returncode != 0:
+        return [f"headroom-ai install failed: {res.stderr.strip()[-200:]}"]
+    if "headroom-ai" not in manifest.tools:
+        manifest.tools.append("headroom-ai")
+    return []
+
+
+def check_updates(_args) -> int:
+    lock = load_lock()
+    for row in check_remote_updates(lock["upstream"]):
+        print(f"{row['id']}: {row['status']} (pinned={row['pinned']}, remote={row['remote'] or 'n/a'})")
+    return 0
+
+
+def rollback(args) -> int:
+    backups = list_backups()
+    if getattr(args, "list", False):
+        if not backups:
+            print("No rollback snapshots available.")
+            return 0
+        for row in backups:
+            print(f"{row['id']}: snapshot={row['snapshot']} commit={row['commit']} sha256={row['tree_sha256'][:12]}")
+        return 0
+    lock_by_id = {item["id"]: item for item in load_lock()["upstream"]}
+    if getattr(args, "item", None):
+        targets = [args.item]
+    elif getattr(args, "all", False):
+        targets = sorted({row["id"] for row in backups})
+        if not targets:
+            print("No rollback snapshots available.")
+            return 0
+        if not getattr(args, "dry_run", False) and not confirm(args, []):
+            return 1
+    else:
+        print("Specify --list, --item <id>, or --all.")
+        return 1
+    for item_id in targets:
+        msg = rollback_item(
+            item_id,
+            item_def=lock_by_id.get(item_id),
+            dry_run=getattr(args, "dry_run", False),
+            require_skillspector=getattr(args, "require_skillspector", False),
+        )
+        print(msg)
+    return 0
 
 
 def uninstall(args) -> int:

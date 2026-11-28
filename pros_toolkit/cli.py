@@ -8,7 +8,7 @@ from typing import List, Optional
 
 from . import __version__
 from .doctor import doctor
-from .install import install, uninstall, update
+from .install import check_updates, install, list_installed, rollback, uninstall, update, validate
 from .project import init
 from .tokens import RUNTIMES, tokens
 from .core import load_lock
@@ -44,13 +44,35 @@ def parser() -> argparse.ArgumentParser:
 
     run = add("install", install, "install globally")
     add_yes(run)
-    run.add_argument("--agents", help="comma list: claude,codex,cursor,antigravity (default: detected)")
+    run.add_argument("--agents", help="comma list: claude,codex,cursor,antigravity,gemini (default: detected)")
+    run.add_argument("--profile", default="all", help="comma list of profiles: core,frontend,security,context,learn,all")
     run.add_argument("--with-maestro", action="store_true", help="also install the pinned Maestro CLI")
+    run.add_argument("--with-headroom", action="store_true", help="install optional headroom-ai in an isolated venv")
     run.add_argument("--skip-tools", action="store_true", help="skip graphify, specify and maestro")
     run.add_argument("--skip-upstream", action="store_true", help="skip pinned upstream skills")
-    add_yes(add("update", update, "git pull, then reinstall"))
+    run.add_argument("--require-skillspector", action="store_true", help="fail if NVIDIA SkillSpector CLI is missing")
+    run.add_argument("--semantic", action="store_true", help="enable optional SkillSpector LLM semantic scan")
+
+    upd = add("update", update, "git pull, then reinstall")
+    add_yes(upd)
+    upd.add_argument("--profile", default="all", help="profiles to update")
+    upd.add_argument("--item", help="update only one upstream item id")
+    upd.add_argument("--require-skillspector", action="store_true")
+
+    rb = add("rollback", rollback, "restore previous verified upstream resources")
+    add_yes(rb)
+    rb.add_argument("--list", action="store_true", help="list available rollback snapshots")
+    rb.add_argument("--item", help="rollback a single upstream item id")
+    rb.add_argument("--all", action="store_true", help="rollback all items with saved snapshots")
+    rb.add_argument("--require-skillspector", action="store_true")
+
     add_yes(add("uninstall", uninstall, "reverse the install"))
     add("doctor", doctor, "check the installation", changes=False)
+    add("list", list_installed, "list installed skills and upstream resources", changes=False)
+    val = add("validate", validate, "run security gate on installed upstream resources", changes=False)
+    val.add_argument("--require-skillspector", action="store_true")
+    val.add_argument("--semantic", action="store_true")
+    add("check-updates", check_updates, "check remote upstream commits", changes=False)
     add("verify-pins", verify_pins, "maintainers: check lock hashes", changes=False)
 
     repo = add("init", init, "add Cursor always-on rules to a repo")

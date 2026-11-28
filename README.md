@@ -1,198 +1,240 @@
-# Pros Agent Code Skill
+# Pros Agent Code Skill Toolkit (V2)
 
-One global setup for coding agents. Install it once and Claude Code, Codex, Cursor and Antigravity share the same commands, skills and rules in every project.
+One global setup for coding agents. Install it once and **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and **Gemini CLI** share the same 18 `pros-*` skills, coding/security/testing rules, and verified upstream resources across every project.
 
-It aims to keep changes small, use fewer tokens, run tests only when you ask, and show where your tokens go.
+**Contents:**
+1. [Global Installation](#1-global-installation)
+2. [Agent-Specific Installation & Compatibility](#2-agent-specific-installation--compatibility)
+3. [Per-Project Initialization](#3-per-project-initialization)
+4. [Per-Feature Workflows](#4-per-feature-workflows)
+5. [Optional Runtime Dependencies](#5-optional-runtime-dependencies)
+6. [Maintenance Commands](#6-maintenance-commands)
 
-**Jump to:**
+---
 
-1. [Global installation and verification](#1-global-installation-and-verification)
-2. [Commands to run in the terminal](#2-commands-to-run-in-the-terminal)
-3. [Commands to run per repo](#3-commands-to-run-per-repo)
-4. [Commands to run in the agent](#4-commands-to-run-in-the-agent)
+## 1. Global Installation
 
-## 1. Global installation and verification
+Install once per machine. Global skills work in every repository without reinstalling per project.
 
-Do this once per computer. You need `git` and Python 3.9 or newer. `uv` installs Graphify and Spec Kit, and Node.js runs `ccusage`.
+### Required vs. Optional Dependencies
 
-**Install**
+| Dependency | Required? | Scope | Purpose |
+|---|---|---|---|
+| `python3` (3.9+, 3.12+ for SkillSpector) | **Required** | Global | Runs `pros` CLI and installers |
+| `git` | **Required** | Global | Fetches pinned upstream resources |
+| `uv` | Optional (recommended) | Global | Installs `graphifyy`, `specify-cli`, `skillspector`, and isolated `headroom-ai` |
+| Node.js / `npx` | Optional | Global | Runs `ccusage` for daily token cost tables |
+| `skillspector` (`v2.13.7`) | Optional (recommended) | Global | NVIDIA SkillSpector static security gate (`--no-llm`) |
+| `maestro` (`2.12.1`) + Java | Optional | Global | Mobile UI testing (`pros install --with-maestro`) |
+| `headroom-ai` (`0.45.0`) | Optional | Global (isolated venv) | Context compression (`pros install --with-headroom`) |
 
+### Exact Global Installation Commands
+
+**macOS & Linux:**
 ```sh
 git clone https://github.com/sampathachalla/pros_agent_code_skill.git
 cd pros_agent_code_skill
-./scripts/install.sh --dry-run     # preview every change
-./scripts/install.sh               # shows the changes and asks first
+./scripts/install.sh --dry-run                 # preview every change
+./scripts/install.sh                           # shows diff and asks confirmation
 ```
 
-Use `./scripts/install.sh --with-maestro` to include Maestro for mobile testing. On Windows, run `scripts\install.ps1` (not yet tested on Windows).
-
-The installer finds your agents and needs no admin rights.
-
-**Add the tools to your PATH**
-
-If `pros` isn't found after installing, run this and open a new terminal:
-
+Install specific profiles or optional runtimes:
 ```sh
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
+./scripts/install.sh --profile core,security   # profiles: core, frontend, security, context, learn, all
+./scripts/install.sh --with-maestro            # include pinned Maestro CLI
+./scripts/install.sh --with-headroom           # include opt-in isolated headroom-ai
 ```
 
-**Verify**
-
+If `pros` is not on your `PATH` after installing:
 ```sh
-pros doctor
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile   # or ~/.bashrc on Linux
 ```
 
-It should end with `All required checks passed.` Then restart your agents so they load the skills.
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/sampathachalla/pros_agent_code_skill.git
+cd pros_agent_code_skill
+.\scripts\install.ps1 --dry-run
+.\scripts\install.ps1
+```
+*(Note: `install.ps1` is provided in `scripts/` but has not been tested on Windows in this release.)*
 
-## 2. Commands to run in the terminal
+### Complete Skill & Upstream Inventory
 
-Run these from any folder. They use no AI tokens.
+#### Custom Pros Skills (18)
+All 18 live in `skills/` and are linked globally to every detected agent:
 
-| Command | What it does |
-|---|---|
-| `pros doctor` | Checks the installation |
-| `pros update` | Pulls the latest toolkit and reinstalls it |
-| `pros tokens` | Shows a Claude Code token report for the last 7 days |
-| `pros tokens --agent codex --since 30d` | Shows a report for another agent or period. Agents: `claude`, `codex`, `cursor`, `antigravity`. |
-| `pros tokens --session` | Shows the latest session only |
-| `pros uninstall --dry-run` | Previews what uninstalling would change |
-| `pros uninstall` | Reverses the install |
+| Skill | Mode | Responsibility |
+|---|---|---|
+| `pros-setup` | Manual | Inspects repo stack/init state and recommends missing setup |
+| `pros-plan` | Manual | Plans features, clarifies requirements, domain modeling, routes to Spec Kit |
+| `pros-design` | Manual | Web UI (`hallmark` + `impeccable`) or mobile UI (`mobile-design`) |
+| `pros-implement` | Manual | Minimal incremental implementation + conditional React/Next.js checks |
+| `pros-debug` | Manual | Systematic root-cause debugging and minimal regression fixes |
+| `pros-test-web` | Manual | Runs Playwright tests and browser QA checks |
+| `pros-test-mobile` | Manual | Runs Maestro mobile flows |
+| `pros-test-components` | Manual | Runs React / React Native component tests (Jest / Vitest) |
+| `pros-review` | Manual | Diff code review (`ponytail-review`) + patch-risk & frontend perf checks |
+| `pros-audit` | Manual | Whole-repo architecture/quality/tech-debt audit (`ponytail-audit`) |
+| `pros-security` | Manual | Threat modeling, security audit, and fix verification |
+| `pros-release` | Manual | Release readiness, changelog, deployment & rollback checklist |
+| `pros-graph` | Auto + Manual | Inspects codebase relationships with Graphify |
+| `pros-tokens` | Manual | Local session token usage and cost report (`token-usage` + `ccusage`) |
+| `pros-context` | Manual | Context engineering and opt-in Headroom compression guidance |
+| `pros-egm` | Manual | Routes large architectural specs to Elephant-Goldfish Model (EGM) |
+| `pros-learn` | Manual | Local-only engineering observations and skill improvement proposals |
+| `mobile-design` | Auto | React Native and Expo UI design guidance |
 
-## 3. Commands to run per repo
+#### Standalone Globally Installed Upstream Skills (4)
+Linked directly into agent skill directories (`install: "skill"` in `toolkit.lock.json`):
+1. `karpathy-guidelines` (`multica-ai/andrej-karpathy-skills`)
+2. `hallmark` (`Nutlope/hallmark`)
+3. `mcp-builder` (`anthropics/skills`)
+4. `skill-creator` (`anthropics/skills`)
 
-Run these once, inside the repo folder. All of them are optional, so use only the ones you need. The `pros-` commands work in every repo without them.
+#### Complete List of Pinned Upstream Resources (15)
+All 15 are pinned by commit SHA and `tree_sha256` in `toolkit.lock.json`:
 
-**Spec Kit:** adds the `/speckit-` commands to this repo.
+| ID | Type | Profile | Install Scope | Source Repository |
+|---|---|---|---|---|
+| `karpathy-guidelines` | Skill | `core` | Global skill link | `multica-ai/andrej-karpathy-skills` |
+| `hallmark` | Skill | `frontend` | Global skill link | `Nutlope/hallmark` |
+| `mcp-builder` | Skill | `core` | Global skill link | `anthropics/skills` |
+| `skill-creator` | Skill | `core` | Global skill link | `anthropics/skills` |
+| `ponytail-review` | Reference | `core` | `~/.pros-toolkit/upstream/` | `DietrichGebert/ponytail` |
+| `ponytail-audit` | Reference | `core` | `~/.pros-toolkit/upstream/` | `DietrichGebert/ponytail` |
+| `token-usage` | Script | `core` | `~/.pros-toolkit/upstream/` | `Wicked-Sick-Ltd/token-usage` |
+| `claude-setup` | Reference | `core` | `~/.pros-toolkit/upstream/` | `anthropics/claude-plugins-official` |
+| `gstack-ops` | Reference | `core` | `~/.pros-toolkit/upstream/` | `garrytan/gstack` |
+| `mattpocock-engineering` | Reference | `core` | `~/.pros-toolkit/upstream/` | `mattpocock/skills` |
+| `impeccable-critique` | Reference | `frontend` | `~/.pros-toolkit/upstream/` | `pbakaus/impeccable` |
+| `cloudflare-security-audit` | Reference | `security` | `~/.pros-toolkit/upstream/` | `cloudflare/security-audit-skill` |
+| `codex-security` | Reference | `security` | `~/.pros-toolkit/upstream/` | `openai/codex-security` |
+| `headroom-skill` | Reference | `context` | `~/.pros-toolkit/upstream/` | `headroomlabs-ai/headroom` |
+| `task-observer` | Reference | `learn` | `~/.pros-toolkit/upstream/` | `SquidyInk/task-observer` |
 
+---
+
+## 2. Agent-Specific Installation & Compatibility
+
+`pros install` auto-detects installed agents, or you can target specific ones with `--agents claude,codex,cursor,antigravity,gemini`.
+
+| Agent | Global Skills Path | Global Rules Path | Test-Blocking Enforcement | Manual-Only Enforcement |
+|---|---|---|---|---|
+| **Claude Code** | `~/.claude/skills` | `~/.claude/CLAUDE.md` | Enforced (`permissions.ask`) | Enforced (`disable-model-invocation`) |
+| **Codex** | `~/.agents/skills` | `~/.codex/AGENTS.md` | Enforced (`execpolicy` `prefix_rule`) | Enforced (`agents/openai.yaml`) |
+| **Cursor** | `~/.agents/skills` | Per-repo (`pros init`) | Instructions only | Enforced (caveat in `.agents/skills`) |
+| **Antigravity** | `~/.gemini/config/skills` | `~/.gemini/config/rules/pros-toolkit.md` | Enforced in `agy`; instructions only in App/IDE | Instructions only |
+| **Gemini CLI** | `~/.gemini/skills` | `~/.gemini/GEMINI.md` | Instructions only | Instructions only |
+
+See [docs/architecture/agent-compatibility.md](docs/architecture/agent-compatibility.md) and [docs/compatibility.md](docs/compatibility.md) for details.
+
+---
+
+## 3. Per-Project Initialization
+
+Global `pros-*` skills work in every repository immediately. Only run per-project commands when a repository needs Cursor rules, Spec Kit, or Graphify. All initialization steps are idempotent.
+
+### New Project Initialization
 ```sh
+# 1. Add always-on Cursor rules (safe to rerun; no-op if unchanged)
+pros init
+
+# 2. Optional: Add Spec Kit (/speckit-* commands) for spec-driven development
 specify init --here --force --non-interactive --integration claude --script sh
 specify integration install codex
 specify integration install cursor-agent
 specify integration install agy --force
-```
 
-Keep only the agents you use. `--force` and `--non-interactive` skip the confirmation prompts, and `--script sh` uses shell scripts (use `ps` on Windows). Run `specify init` once: running it again with `--force` overwrites any edits to Spec Kit's templates. Don't use it for a second agent either: it replaces your first agent instead of adding one. If your first agent's CLI isn't on your PATH, add `--ignore-agent-tools` to `specify init`.
-
-**Cursor:** adds always-on rules, because Cursor keeps global rules in its settings.
-
-```sh
-pros init
-```
-
-**Graphify:** for large repos. Builds a local map of how the code connects and uses no AI tokens.
-
-```sh
+# 3. Optional: For large repos, build Graphify map and ignore output
 graphify update .
-printf '\ngraphify-out/\n' >> .gitignore
+git check-ignore graphify-out || printf '\ngraphify-out/\n' >> .gitignore
 ```
 
-**Double-check that Git ignores the graph:**
+### Existing Project Onboarding
+Run `/pros-setup preview` in your agent chat first. It inspects the repo read-only, detects what is already initialized, and recommends **only missing** configurations without duplicating files or `.gitignore` entries.
 
-```sh
-git check-ignore graphify-out
+| Artifact | Commit to Git? | Notes |
+|---|---|---|
+| `.cursor/rules/pros-toolkit.mdc` | Yes | Created by `pros init` |
+| `.specify/` | Yes | Created by `specify init` (manages its own `.gitignore`) |
+| `.gitignore` (`graphify-out/`) | Yes | Verify with `git check-ignore graphify-out` |
+| `graphify-out/` | No | Local generated graph |
+
+---
+
+## 4. Per-Feature Workflows
+
+### Recommended Lifecycle
 ```
-
-It should print `graphify-out`. If it prints nothing, the graph isn't ignored yet, so check the `.gitignore` line.
-
-Rerun `graphify update .` after big code changes.
-
-**Commit the new files**
-
-```sh
-git add .
-git commit -m "Add agent setup"
+pros-setup -> pros-plan -> [pros-design] -> pros-implement -> pros-test-* -> pros-review -> [pros-security | pros-audit] -> pros-release
 ```
+Small tasks only invoke the relevant skill (e.g., `/pros-debug` for a bug, `/pros-implement` for a small fix). Use `/name` in Claude/Cursor/Antigravity/Gemini or `$name` in Codex.
 
-Then restart your agent in that repo.
+### Skill Invocation Examples
+- `/pros-setup preview` — inspect repo stack and missing setup
+- `/pros-plan add password reset` — plan feature without editing code
+- `/pros-design a settings screen` — web (`hallmark` + `impeccable`) or mobile (`mobile-design`)
+- `/pros-implement add the reset endpoint` — minimal implementation
+- `/pros-debug login returns 500` — systematic root-cause debugging
+- `/pros-test-web` / `/pros-test-mobile` / `/pros-test-components` — explicit test execution
+- `/pros-review` — diff review + patch-risk & conditional React/Next.js perf checks
+- `/pros-audit` — full-repo architecture & tech-debt audit
+- `/pros-security diff` — security audit, threat modeling, or fix verification
+- `/pros-release v2.0.0` — release readiness checklist (requires approval before push/publish)
+- `/pros-graph how does auth reach db?` — query Graphify code relationships
+- `/pros-tokens` — local token usage and cost report
+- `/pros-context status` — context optimization guidance
+- `/pros-egm review docs/designs/webhooks.md` — route large design docs to EGM
+- `/pros-learn retro` — local observation & skill improvement proposal
 
-| | Commit it? | After someone pulls `main` |
-|---|---|---|
-| Spec Kit files | Yes | They get the commands. No need to run `specify init` again. |
-| `.cursor/rules/pros-toolkit.mdc` | Yes | They get the rules. |
-| `.gitignore` line | Yes | They get it. |
-| `graphify-out/` | No | Each person runs `graphify update .` once. |
+### Spec Kit Commands (Requires `specify init`)
+`/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-checklist`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`, `/speckit-converge`.
 
-Spec Kit needs no `.gitignore` command. It creates its own `.specify/.gitignore` for machine-only files.
+---
 
-## 4. Commands to run in the agent
+## 5. Optional Runtime Dependencies
 
-Type these in your agent's chat, followed by your request. In Codex, use `$` instead of `/`.
+- **NVIDIA SkillSpector (`v2.13.7`)**: Static security scanner (`--no-llm --format json`). Install via `uv tool install --python 3.12 skillspector==2.13.7`. If absent, the built-in static gate runs; pass `--require-skillspector` to fail closed if missing.
+- **Headroom (`headroom-ai==0.45.0`)**: Opt-in context compression (`pros install --with-headroom` installs into `~/.pros-toolkit/venv-headroom`). Disabled by default; never alters model endpoints or proxies traffic automatically. Use `HEADROOM_OFFLINE=1` in CI/sandboxes. See [docs/integration/context-optimization.md](docs/integration/context-optimization.md).
+- **Elephant-Goldfish Model (EGM)**: Installed separately (`agy plugin install https://github.com/google/elephant-goldfish-model`) for `pros-egm`.
+- **Maestro (`2.12.1`)**: Optional mobile UI test runner (`pros install --with-maestro`).
 
-### Pros commands
+---
 
-These work in every repo.
+## 6. Maintenance Commands
 
-| Command | What it does | Example |
-|---|---|---|
-| `/pros-plan` | Plans a feature without changing code. Uses Spec Kit if you ask for a spec. | `/pros-plan add password reset` |
-| `/pros-implement` | Makes the smallest change that solves the task. | `/pros-implement add the reset endpoint` |
-| `/pros-review` | Reviews changed files with Ponytail. Report only. | `/pros-review` |
-| `/pros-audit` | Audits the repository with Ponytail. Report only. | `/pros-audit` |
-| `/pros-design` | Applies Hallmark on web, or mobile design guidance on React Native. | `/pros-design a settings screen` |
-| `/pros-graph` | Inspects how the code connects with Graphify. | `/pros-graph how does login reach the database?` |
-| `/pros-test-web` | Runs Playwright. | `/pros-test-web` |
-| `/pros-test-mobile` | Runs Maestro. | `/pros-test-mobile` |
-| `/pros-test-components` | Runs React Native Testing Library tests. | `/pros-test-components` |
-| `/pros-tokens` | Reports token usage. | `/pros-tokens` |
-| `/pros-egm` | Picks the right [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) command for big designs. Needs the EGM plugin, installed separately. | `/pros-egm review docs/designs/webhooks.md` |
+Every command below is implemented in `pros_toolkit/cli.py`:
 
-The `pros-` prefix keeps your built-in `/plan`, `/review` and `/design` working.
+| Command | What it does |
+|---|---|
+| `pros doctor` | Checks agents, skills, upstream verification stamps, scan status, and tools |
+| `pros list` | Lists installed skills, active agents, and upstream resources by profile |
+| `pros validate` | Re-runs the static security gate on installed upstream resources (`--require-skillspector`, `--semantic`) |
+| `pros check-updates` | Checks remote upstream commits via `git ls-remote` without modifying local files |
+| `pros update` | Runs `git pull --ff-only` and reinstalls (`--profile ...`, `--item <id>`) |
+| `pros rollback --list` | Lists saved upstream backup snapshots (retention controlled by `PROS_BACKUP_RETENTION`, default `3`) |
+| `pros rollback --item <id> --dry-run` | Previews restoring the previous verified snapshot for one upstream item |
+| `pros rollback --item <id>` | Atomically restores and validates the previous snapshot for one item |
+| `pros rollback --all` | Restores all items with saved snapshots (asks confirmation unless `--yes`) |
+| `pros tokens --agent claude --since 7d` | Local token usage & cost report (`--session` for latest session) |
+| `pros uninstall --dry-run` / `pros uninstall` | Previews or reverses the global install, restoring exact previous config bytes |
 
-For everyday work, just type your request. The rules always apply, and these skills can activate on their own when relevant: `karpathy-guidelines` (coding), `pros-graph` (large repo exploration), `hallmark` (new web pages), `mobile-design` (React Native), `mcp-builder` and `skill-creator`. Only short descriptions load until a skill is used. Tests and reviews never start by themselves.
+---
 
-### Spec Kit commands
+## Documentation Index
 
-These need the Spec Kit step from [section 3](#3-commands-to-run-per-repo). Run them one at a time and review each result.
-
-| Command | What it does | Example |
-|---|---|---|
-| `/speckit-constitution` | Sets project-wide principles. Run once per project. | `/speckit-constitution Focus on fast pages, accessibility and simple code` |
-| `/speckit-specify` | Describes what to build and why. | `/speckit-specify A home page with a hero, features and a sign-up button` |
-| `/speckit-clarify` | Optional. Asks up to 5 questions that fill gaps in the spec. | `/speckit-clarify` |
-| `/speckit-plan` | Chooses how to build it. | `/speckit-plan Use Next.js and our existing components` |
-| `/speckit-checklist` | Optional. Creates a quality checklist for the requirements. | `/speckit-checklist` |
-| `/speckit-tasks` | Breaks the plan into ordered tasks. | `/speckit-tasks` |
-| `/speckit-analyze` | Optional. Checks that the spec, plan and tasks agree. | `/speckit-analyze` |
-| `/speckit-implement` | Builds the code from the tasks. | `/speckit-implement` |
-| `/speckit-converge` | Compares the code with the spec and adds tasks for anything unbuilt. | `/speckit-converge` |
-
-The shortest path is `specify`, `plan`, `tasks`, `implement`, `converge`. Repeat `implement` and `converge` until converge reports `Converged`. Spec Kit uses more tokens than a normal request, so keep it for bigger features and use `/pros-implement` for small changes.
-
-## What each agent supports
-
-| | Claude Code | Codex | Cursor | Antigravity |
-|---|---|---|---|---|
-| Global skills | Yes | Yes | Yes | Yes |
-| Global rules | Yes | Yes | **`pros init` per repo** | Yes |
-| Manual-only commands | Enforced | Enforced | Enforced (reported bug in `.agents/skills`) | **Instructions only** |
-| Test blocking | Enforced | Enforced | **Instructions only** | Enforced in `agy`; **instructions only** in the app and IDE |
-
-"Enforced" means the agent itself asks before running a matched command. "Instructions only" means the agent is told the rule but nothing stops it.
-
-Enforcement matches command text, so it can be missed. A script that calls Playwright internally isn't caught, and Codex and `agy` don't catch `npm run test:unit`. See [docs/compatibility.md](docs/compatibility.md).
-
-## Safety
-
-- Every upstream skill is pinned to a commit and verified by hash in [toolkit.lock.json](toolkit.lock.json). No remote install scripts run.
-- Existing configs are never changed without showing a diff and asking first.
-- Your own text stays outside a marked block, and a skill that already exists is left alone.
-- No hooks, background services or MCP servers are installed.
-- `pros uninstall` restores configs to their exact previous bytes. If you edited one since, only the toolkit's entries are removed.
-- Reports run locally, and the Maestro install opts out of its analytics.
-
-## Not included yet
-
-- MCP setup. `doctor` only reports whether `graphify-mcp` is available.
-- Windows testing.
-- Dedicated `coding` and `backend-development` skills. The rules and `karpathy-guidelines` cover these for now.
-- Measured token savings. Upstream figures are the authors' own claims, so measure them with `pros tokens` and `graphify benchmark`.
-
-## More
-
-- [Usage guide](docs/usage.md)
-- [Compatibility and limits](docs/compatibility.md)
-- [Troubleshooting](docs/troubleshooting.md)
+- [Current toolkit analysis](docs/analysis/current-toolkit-analysis.md)
+- [Upstream capability matrix](docs/analysis/upstream-capability-matrix.md)
+- [Skill responsibilities](docs/architecture/skill-responsibilities.md)
+- [Skill orchestration](docs/architecture/skill-orchestration.md)
+- [Agent compatibility](docs/architecture/agent-compatibility.md)
+- [Upstream management](docs/integration/upstream-management.md)
+- [Security gate](docs/integration/security-gate.md)
+- [Context optimization](docs/integration/context-optimization.md)
+- [Continuous improvement](docs/integration/continuous-improvement.md)
+- [Usage guide](docs/usage.md) | [Compatibility](docs/compatibility.md) | [Troubleshooting](docs/troubleshooting.md)
 
 ## License
 
-MIT, for this repository's own files. Upstream projects are downloaded during install, keep their own licenses, and aren't redistributed here.
+MIT for this repository's own files. Upstream projects are downloaded during install, keep their own licenses, and are not redistributed here.
