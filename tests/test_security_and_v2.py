@@ -197,12 +197,14 @@ class V2CLISandbox(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertTrue((self.home / ".gemini" / "skills" / "pros-security" / "SKILL.md").is_file())
         listed = subprocess.run(
-            [sys.executable, str(ROOT / "pros.py"), "list"],
+            [sys.executable, str(ROOT / "pros.py"), "list", "--global", "--json"],
             env=self.env, cwd=str(self.home), capture_output=True, text=True,
         )
         self.assertEqual(listed.returncode, 0)
-        self.assertIn("pros-security", listed.stdout)
-        self.assertIn("cloudflare-security-audit", listed.stdout)
+        data = json.loads(listed.stdout)
+        names = {s["skill"] for s in data["skills"]}
+        self.assertIn("pros-security", names)
+        self.assertIn("pros-setup", names)
 
     def test_manual_rollback_list_dry_run_and_restore(self):
         state = self.home / ".pros-toolkit"

@@ -7,11 +7,13 @@ import tempfile
 from typing import List, Optional
 
 from . import __version__
-from .doctor import doctor
-from .install import check_updates, install, list_installed, rollback, uninstall, update, validate
-from .project import init
-from .tokens import RUNTIMES, tokens
 from .core import load_lock
+from .doctor import doctor
+from .install import check_updates, install, rollback, uninstall, update, validate
+from .integrations import INTEGRATIONS, cmd_integrations
+from .manage import cmd_disable, cmd_enable, cmd_list, cmd_reset, cmd_status
+from .project import deinit, init
+from .tokens import RUNTIMES, tokens
 from .upstream import fetch
 
 
@@ -32,15 +34,21 @@ def parser() -> argparse.ArgumentParser:
     root.add_argument("--version", action="version", version=__version__)
     commands = root.add_subparsers(dest="command", required=True)
 
-    def add(name: str, handler, help_text: str, changes: bool = True) -> argparse.ArgumentParser:
+    def add(name: str, handler, help_text: str, changes: bool = True, json_out: bool = False) -> argparse.ArgumentParser:
         command = commands.add_parser(name, help=help_text)
         command.set_defaults(handler=handler)
         if changes:
             command.add_argument("--dry-run", action="store_true", help="show changes and exit")
+        if json_out:
+            command.add_argument("--json", action="store_true", help="machine-readable JSON output")
         return command
 
     def add_yes(command: argparse.ArgumentParser) -> None:
         command.add_argument("--yes", action="store_true", help="apply without asking")
+
+    def add_scope(command: argparse.ArgumentParser) -> None:
+        command.add_argument("--global", dest="global_scope", action="store_true", help="apply globally instead of current project")
+        command.add_argument("--agent", help="target one agent: claude, codex, cursor, antigravity, gemini")
 
     run = add("install", install, "install globally")
     add_yes(run)
@@ -66,18 +74,56 @@ def parser() -> argparse.ArgumentParser:
     rb.add_argument("--all", action="store_true", help="rollback all items with saved snapshots")
     rb.add_argument("--require-skillspector", action="store_true")
 
-    add_yes(add("uninstall", uninstall, "reverse the install"))
+    add_yes(add("uninstall", uninstall, "reverse the global install"))
     add("doctor", doctor, "check the installation", changes=False)
-    add("list", list_installed, "list installed skills and upstream resources", changes=False)
+
+    lst = add("list", cmd_list, "list skills and effective states", changes=False, json_out=True)
+    add_scope(lst)
+
+    st = add("status", cmd_status, "show skill status summary", changes=False, json_out=True)
+    add_scope(st)
+
+    en = add("enable", cmd_enable, "enable one, many, or all skills", json_out=True)
+    add_yes(en)
+    add_scope(en)
+    en.add_argument("--all", action="store_true", help="enable all known skills")
+    en.add_argument("skills", nargs="*", help="skill name(s)")
+
+    dis = add("disable", cmd_disable, "disable one, many, or all skills", json_out=True)
+    add_yes(dis)
+    add_scope(dis)
+    dis.add_argument("--all", action="store_true", help="disable all known skills")
+    dis.add_argument("skills", nargs="*", help="skill name(s)")
+
+    rst = add("reset", cmd_reset, "clear project skill overrides and restore inherited defaults", json_out=True)
+    add_yes(rst)
+
+    repo = add("init", init, "initialize Pros Toolkit for the current project", json_out=True)
+    add_yes(repo)
+    repo.add_argument("path", nargs="?", default=".")
+    repo.add_argument("--status", action="store_true", help="inspect project initialization status")
+    repo.add_argument("--remove", action="store_true", help="alias for deinit")
+
+    de = add("deinit", deinit, "remove toolkit-managed project config", json_out=True)
+    add_yes(de)
+    de.add_argument("path", nargs="?", default=".")
+
+    integ = add("integrations", cmd_integrations, "manage project integrations", changes=False)
+    isub = integ.add_subparsers(dest="int_action", required=True)
+    il = isub.add_parser("list", help="list project integrations")
+    il.add_argument("--json", action="store_true")
+    for act in ("enable", "disable"):
+        ip = isub.add_parser(act, help=f"{act} a project integration")
+        ip.add_argument("name", choices=INTEGRATIONS)
+        ip.add_argument("--yes", action="store_true")
+        ip.add_argument("--dry-run", action="store_true")
+        ip.add_argument("--json", action="store_true")
+
     val = add("validate", validate, "run security gate on installed upstream resources", changes=False)
     val.add_argument("--require-skillspector", action="store_true")
     val.add_argument("--semantic", action="store_true")
     add("check-updates", check_updates, "check remote upstream commits", changes=False)
     add("verify-pins", verify_pins, "maintainers: check lock hashes", changes=False)
-
-    repo = add("init", init, "add Cursor always-on rules to a repo")
-    repo.add_argument("path", nargs="?", default=".")
-    repo.add_argument("--remove", action="store_true")
 
     usage = add("tokens", tokens, "local token report", changes=False)
     usage.add_argument("--agent", choices=sorted(RUNTIMES), default="claude")
