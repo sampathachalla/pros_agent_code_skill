@@ -1,5 +1,7 @@
 # Skill Responsibilities Map
 
+The map assigns one primary owner to each workflow. Specialized visual commands can support `pros-design`, but they should not duplicate general implementation, test execution, review, or security work.
+
 | Skill | Primary Responsibility | Supporting Upstream Resources | Mode |
 |---|---|---|---|
 | `pros-setup` | Detect repo stack, existing configs, and recommend setup | `claude-setup` | Manual |

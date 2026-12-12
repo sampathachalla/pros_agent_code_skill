@@ -2,8 +2,10 @@
 
 ## Intended Development Lifecycle
 
-```
-pros-setup -> pros-plan -> [pros-design] -> pros-implement -> pros-test-* -> pros-review -> [pros-security | pros-audit] -> pros-release
+```text
+pros-setup -> pros-plan -> [pros-design | specialized visual skill]
+           -> pros-implement -> pros-test-* -> pros-review
+           -> [pros-security | pros-audit] -> pros-release
 ```
 
 Supporting capabilities (invoked only when needed):
@@ -22,3 +24,5 @@ Small tasks invoke only the relevant skill:
 - Bug report -> `pros-debug` before `pros-implement`.
 - Security-sensitive change -> `pros-review` delegates deep checks to `pros-security`.
 - Circular delegation is prohibited: `pros-audit` delegates security to `pros-security`, never the reverse.
+- A specialized visual skill defines its own medium-specific implementation constraints; `pros-implement` should not replace them with a new library or architecture without approval.
+- Multiple visual skills should be combined only when their responsibilities are distinct, such as product model interaction (`pros-product-visualization`) and surrounding UI choreography (`pros-motion-design`).

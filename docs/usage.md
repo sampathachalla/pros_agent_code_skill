@@ -1,4 +1,9 @@
-# Usage guide
+# Usage Guide
+
+The toolkit has two interfaces:
+
+- `pros ...` is the terminal CLI for installation, project setup, skill management, validation, and maintenance.
+- `/pros-*` or `$pros-*` invokes an installed skill inside a coding-agent conversation.
 
 ## Example workflows
 
@@ -13,6 +18,20 @@
 **Design:** `/pros-design` picks Hallmark for web and `mobile-design` for React Native.
 
 **Specialized visual design:** invoke `/pros-scrollytelling`, `/pros-cinematic-design`, `/pros-2d-animation`, `/pros-3d-animation`, `/pros-parallax`, `/pros-product-visualization`, `/pros-isometric`, `/pros-claymorphism`, `/pros-kinetic-typography`, or `/pros-motion-design` with a concrete page, scene, component, or interaction request.
+
+See [Visual and Motion Skill Guide](VISUAL-MOTION-SKILLS.md) for command selection, combinations, and accessibility/performance requirements.
+
+## Command syntax by agent
+
+| Agent | Example |
+|---|---|
+| Claude Code | `/pros-plan add password reset` |
+| Codex | `$pros-plan add password reset` |
+| Cursor | `/pros-plan add password reset` |
+| Antigravity | `/pros-plan add password reset` |
+| Gemini CLI | `/pros-plan add password reset` |
+
+Start a new agent session after installation if newly installed commands are not visible.
 
 ## Configure one agent
 
@@ -69,4 +88,4 @@ pros uninstall --dry-run
 pros uninstall
 ```
 
-Then delete your clone. `uv` and `npm` caches stay behind and can be cleared with their own tools. Repos where you ran `pros init` keep their rule until you run `pros init --remove`.
+Then delete your clone. `uv` and `npm` caches stay behind and can be cleared with their own tools. Repositories initialized with `pros init` retain project configuration until you run `pros deinit` (or the compatible alias `pros init --remove`).

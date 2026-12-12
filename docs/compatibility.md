@@ -1,6 +1,6 @@
-# Compatibility and limits
+# Compatibility and Limits
 
-Checked on 2026-11-06.
+Checked on 2026-12-12.
 
 ## Integrations
 
@@ -28,8 +28,13 @@ Checked on 2026-11-06.
 | Codex | `~/.agents/skills` | Block in `~/.codex/AGENTS.md` | `~/.codex/rules/pros-toolkit.rules` |
 | Cursor | `~/.agents/skills` (also reads `~/.claude/skills`) | `pros init` per repo | None found |
 | Antigravity | `~/.gemini/config/skills` | `~/.gemini/config/rules/pros-toolkit.md` | `~/.gemini/antigravity-cli/settings.json`, only if `agy` is set up |
+| Gemini CLI | `~/.gemini/skills` | Block in `~/.gemini/GEMINI.md` | Instructions only |
 
-Gemini CLI isn't supported as a separate agent. Google is moving users to Antigravity, and the Antigravity paths above cover both the app and CLI.
+Codex and Cursor share `~/.agents/skills`. Disabling a skill globally for one of them uses agent-specific toolkit configuration so the effective state remains explicit, but both agents read from the same physical discovery directory.
+
+## Visual and motion skills
+
+The ten V3 visual/motion commands are instruction packages and do not install Three.js, React Three Fiber, Lottie, Rive, or other rendering libraries. They reuse dependencies already present in the target project and require user approval before adding a dependency. Their output remains constrained by the capabilities of the selected coding agent and the target project.
 
 ## Known limits
 
@@ -38,4 +43,5 @@ Gemini CLI isn't supported as a separate agent. Google is moving users to Antigr
 - **Antigravity has no documented way to stop a skill activating on its own.** Manual commands say so in their description, which is a request and not a guarantee.
 - **Cursor may list a skill twice,** because it reads both `~/.claude/skills` and `~/.agents/skills`. This hasn't been checked in Cursor.
 - **A Cursor bug is reported** where `disable-model-invocation` is ignored in `.agents/skills`.
+- **Antigravity and Gemini CLI manual-only behavior is instruction-based.** Their skill formats do not provide the same enforcement guarantee as Claude Code or Codex.
 - **A Maestro you installed yourself** doesn't use the wrapper. Set `MAESTRO_CLI_NO_ANALYTICS=1`.

@@ -8,3 +8,6 @@
 | Manual-only invocation (`disable-model-invocation: true`) | Enforced | Enforced (`agents/openai.yaml`) | Enforced (with known `.agents/skills` caveat) | Instructions only | Instructions only |
 | Codex Security plugin adapter | Resource fallback | Native + Resource | Resource fallback | Resource fallback | Resource fallback |
 | Headroom (`pros-context`) | Optional (`headroom wrap claude` / Python) | Optional (`headroom wrap codex`) | Optional (`headroom wrap cursor`) | Optional (in-process Python only) | Optional (in-process Python only) |
+| V3 visual/motion skills | Manual commands | Manual commands | Manual commands; invocation caveat applies | Manual commands; instruction-enforced | Manual commands; instruction-enforced |
+
+The visual/motion skills contain no agent-specific runtime. They produce guidance and project changes using the tools and dependencies available to the active agent. Browser, emulator, screenshot, and test execution still require an explicit user request.

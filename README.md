@@ -1,6 +1,12 @@
-# Pros Agent Code Skill Toolkit (V2)
+# Pros Agent Code Skill Toolkit (V3)
 
-One global setup for coding agents. Install once per machine and **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and **Gemini CLI** share 28 workflows, 4 standalone upstream skills, coding/security/testing rules, and a SkillSpector security gate across every project.
+Install one toolkit and give **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and **Gemini CLI** the same engineering workflows, project rules, and verified upstream resources. V3 includes 28 toolkit-owned skills—27 `pros-*` commands plus the auto-activating `mobile-design` guidance—and installs four standalone upstream skills for a total of 32.
+
+The toolkit is designed around three constraints:
+
+- Skills are portable `SKILL.md` packages shared across supported agents.
+- Coding, security, and test-execution rules remain consistent between projects.
+- Downloaded upstream resources are pinned and checked before installation.
 
 ## Table of Contents
 
@@ -11,19 +17,23 @@ One global setup for coding agents. Install once per machine and **Claude Code**
 5. [Toolkit CLI Commands (17)](#5-toolkit-cli-commands--17)
 6. [Integration Reference (7)](#6-integration-reference)
 7. [Common Management Examples](#7-common-management-examples)
-8. [Security, Compatibility & Documentation](#8-security-compatibility--documentation)
+8. [Invocation and Design Workflows](#8-invocation-and-design-workflows)
+9. [Security, Compatibility & Documentation](#9-security-compatibility--documentation)
 
 ---
 
 ## 1. Quick Start
 
 ```bash
-# Once per machine (macOS / Linux)
+# Clone the repository, then install once per machine (macOS / Linux)
 ./scripts/install.sh
 
 # Once per project
 cd my-project
 pros init
+
+# Verify the installation without running project tests
+pros doctor
 ```
 
 Windows (PowerShell, untested): `.\scripts\install.ps1`
@@ -34,7 +44,7 @@ Windows (PowerShell, untested): `.\scripts\install.ps1`
 
 ## 2. Custom Pros Skills — 28
 
-Invoke these in your coding agent's chat (`/name` in Claude Code, Cursor, Antigravity, Gemini CLI; `$name` in Codex). All except `pros-graph` and `mobile-design` are manual commands (`disable-model-invocation: true`).
+Invoke commands in your coding agent's chat. Use `/pros-plan ...` in Claude Code, Cursor, Antigravity, and Gemini CLI, or `$pros-plan ...` in Codex. `mobile-design` activates automatically for React Native/Expo UI work; `pros-graph` may activate for large-repository exploration. The other 26 skills run only when explicitly invoked.
 
 | Skill | Purpose |
 |---|---|
@@ -66,6 +76,8 @@ Invoke these in your coding agent's chat (`/name` in Claude Code, Cursor, Antigr
 | `pros-claymorphism` | Design soft 3D surfaces, rounded forms, and tactile shadows. |
 | `pros-kinetic-typography` | Create animated text sequences while preserving readability. |
 | `pros-motion-design` | Define transitions, micro-interactions, and animation choreography. |
+
+The ten V3 visual and motion commands share three guardrails: reuse the project's existing stack before adding dependencies, preserve semantic and accessible fallbacks, and do not launch browsers or run tests unless the user asks. See the [Visual & Motion Skill Guide](docs/VISUAL-MOTION-SKILLS.md) for selection guidance and examples.
 
 ---
 
@@ -183,10 +195,27 @@ pros update
 
 ---
 
-## 8. Security, Compatibility & Documentation
+## 8. Invocation and Design Workflows
+
+```text
+# Claude Code, Cursor, Antigravity, Gemini CLI
+/pros-scrollytelling build a pinned three-scene product story
+/pros-motion-design define transitions for the checkout flow
+
+# Codex
+$pros-3d-animation build an accessible product viewer
+$pros-kinetic-typography animate the launch headline
+```
+
+Use `pros-design` for general web/mobile design direction. Use a specialized visual command when the medium is already known—for example, `pros-parallax` for depth layers or `pros-product-visualization` for rotations and exploded views. A specialized command can be followed by `pros-implement`, then an explicitly requested `pros-test-*` command and `pros-review`.
+
+---
+
+## 9. Security, Compatibility & Documentation
 
 - All 15 upstream resources are pinned by commit SHA and `tree_sha256` in [toolkit.lock.json](toolkit.lock.json) and validated by [security_gate.py](pros_toolkit/security_gate.py) + NVIDIA SkillSpector (`--no-llm`).
 - [CLI Command Reference](docs/CLI-REFERENCE.md) | [Skill Management & Precedence](docs/SKILL-MANAGEMENT.md)
+- [Visual & Motion Skill Guide](docs/VISUAL-MOTION-SKILLS.md) | [Skill Orchestration](docs/architecture/skill-orchestration.md)
 - [Agent Compatibility Matrix](docs/architecture/agent-compatibility.md) | [Skill Responsibilities](docs/architecture/skill-responsibilities.md)
 - [Security Gate](docs/integration/security-gate.md) | [Security Triage Report](docs/analysis/upstream-security-triage.md)
 - [Upstream Capability Matrix](docs/analysis/upstream-capability-matrix.md) | [Upstream Management](docs/integration/upstream-management.md)
