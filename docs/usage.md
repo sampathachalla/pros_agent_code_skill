@@ -5,6 +5,17 @@ The toolkit has two interfaces:
 - `pros ...` is the terminal CLI for installation, project setup, skill management, validation, and maintenance.
 - `/pros-*` or `$pros-*` invokes an installed skill inside a coding-agent conversation.
 
+## Install V3 from GitHub
+
+```bash
+git clone --branch feat/v3-toolkit https://github.com/sampathachalla/pros_agent_code_skill.git
+cd pros_agent_code_skill
+./scripts/install.sh
+pros doctor
+```
+
+Repository branch: [GitHub — `feat/v3-toolkit`](https://github.com/sampathachalla/pros_agent_code_skill/tree/feat/v3-toolkit).
+
 ## Example workflows
 
 **Build a feature:** `/pros-plan add password reset`, approve the plan, then `/pros-implement`, `/pros-review`, and `/pros-test-web` when you're ready.

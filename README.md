@@ -25,7 +25,11 @@ The toolkit is designed around three constraints:
 ## 1. Quick Start
 
 ```bash
-# Clone the repository, then install once per machine (macOS / Linux)
+# Clone the V3 branch
+git clone --branch feat/v3-toolkit https://github.com/sampathachalla/pros_agent_code_skill.git
+cd pros_agent_code_skill
+
+# Install once per machine (macOS / Linux)
 ./scripts/install.sh
 
 # Once per project
@@ -35,6 +39,8 @@ pros init
 # Verify the installation without running project tests
 pros doctor
 ```
+
+Browse the source directly at [GitHub — `feat/v3-toolkit`](https://github.com/sampathachalla/pros_agent_code_skill/tree/feat/v3-toolkit).
 
 Windows (PowerShell, untested): `.\scripts\install.ps1`
 
