@@ -12,6 +12,8 @@
 
 **Design:** `/pros-design` picks Hallmark for web and `mobile-design` for React Native.
 
+**Specialized visual design:** invoke `/pros-scrollytelling`, `/pros-cinematic-design`, `/pros-2d-animation`, `/pros-3d-animation`, `/pros-parallax`, `/pros-product-visualization`, `/pros-isometric`, `/pros-claymorphism`, `/pros-kinetic-typography`, or `/pros-motion-design` with a concrete page, scene, component, or interaction request.
+
 ## Configure one agent
 
 ```sh

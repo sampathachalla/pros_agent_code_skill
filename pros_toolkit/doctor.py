@@ -13,7 +13,10 @@ from .core import Manifest, load_lock, state_dir
 
 COMMANDS = ("pros-plan", "pros-implement", "pros-review", "pros-audit", "pros-design", "pros-graph",
             "pros-test-web", "pros-test-mobile", "pros-test-components", "pros-tokens", "pros-egm",
-            "pros-security", "pros-debug", "pros-release", "pros-learn", "pros-setup", "pros-context")
+            "pros-security", "pros-debug", "pros-release", "pros-learn", "pros-setup", "pros-context",
+            "pros-scrollytelling", "pros-cinematic-design", "pros-2d-animation", "pros-3d-animation",
+            "pros-parallax", "pros-product-visualization", "pros-isometric", "pros-claymorphism",
+            "pros-kinetic-typography", "pros-motion-design")
 
 
 def find(name: str) -> str:

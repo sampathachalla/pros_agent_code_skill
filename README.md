@@ -1,11 +1,11 @@
 # Pros Agent Code Skill Toolkit (V2)
 
-One global setup for coding agents. Install once per machine and **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and **Gemini CLI** share 18 `pros-*` workflows, 4 standalone upstream skills, coding/security/testing rules, and a SkillSpector security gate across every project.
+One global setup for coding agents. Install once per machine and **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and **Gemini CLI** share 28 workflows, 4 standalone upstream skills, coding/security/testing rules, and a SkillSpector security gate across every project.
 
 ## Table of Contents
 
 1. [Quick Start](#1-quick-start)
-2. [Custom Pros Skills (18)](#2-custom-pros-skills--18)
+2. [Custom Pros Skills (28)](#2-custom-pros-skills--28)
 3. [Standalone Upstream Skills (4)](#3-standalone-upstream-skills--4)
 4. [Project-Specific Spec Kit Commands (9)](#4-project-specific-spec-kit-commands--9)
 5. [Toolkit CLI Commands (17)](#5-toolkit-cli-commands--17)
@@ -32,7 +32,7 @@ Windows (PowerShell, untested): `.\scripts\install.ps1`
 
 ---
 
-## 2. Custom Pros Skills — 18
+## 2. Custom Pros Skills — 28
 
 Invoke these in your coding agent's chat (`/name` in Claude Code, Cursor, Antigravity, Gemini CLI; `$name` in Codex). All except `pros-graph` and `mobile-design` are manual commands (`disable-model-invocation: true`).
 
@@ -56,6 +56,16 @@ Invoke these in your coding agent's chat (`/name` in Claude Code, Cursor, Antigr
 | `pros-setup` | Inspect a repository stack and recommend missing project configurations using `pros init` and `pros integrations`. |
 | `pros-context` | Optimize large tool outputs/logs and guide opt-in Headroom compression. |
 | `mobile-design` | Auto-activating design guidance for React Native and Expo screens. |
+| `pros-scrollytelling` | Build scroll-driven stories, pinned sections, and progress-linked scenes. |
+| `pros-cinematic-design` | Create cinematic layouts, atmospheric lighting, and product reveals. |
+| `pros-2d-animation` | Build accessible SVG, Lottie, and Rive animations. |
+| `pros-3d-animation` | Build performant Three.js, React Three Fiber, and WebGL experiences. |
+| `pros-parallax` | Create restrained multilayer scrolling and depth effects. |
+| `pros-product-visualization` | Build product rotations, exploded views, and interactive models. |
+| `pros-isometric` | Create isometric illustrations, diagrams, and 2.5D environments. |
+| `pros-claymorphism` | Design soft 3D surfaces, rounded forms, and tactile shadows. |
+| `pros-kinetic-typography` | Create animated text sequences while preserving readability. |
+| `pros-motion-design` | Define transitions, micro-interactions, and animation choreography. |
 
 ---
 

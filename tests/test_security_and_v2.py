@@ -1,4 +1,4 @@
-"""V2 tests: lockfile profiles, security gate regressions, staging rollback, and 18-skill validation."""
+"""V2 tests: lockfile profiles, security gate regressions, staging rollback, and skill validation."""
 import json
 import os
 import subprocess
@@ -34,7 +34,7 @@ class LockfileAndProfiles(unittest.TestCase):
 
     def test_all_18_local_skills_valid(self):
         skills = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 18)
+        self.assertEqual(len(skills), 28)
         for name in ("pros-security", "pros-debug", "pros-release", "pros-learn", "pros-setup", "pros-context"):
             self.assertIn(name, skills)
             text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")

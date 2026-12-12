@@ -7,6 +7,7 @@ pros-setup -> pros-plan -> [pros-design] -> pros-implement -> pros-test-* -> pro
 ```
 
 Supporting capabilities (invoked only when needed):
+- `pros-scrollytelling`, `pros-cinematic-design`, `pros-2d-animation`, `pros-3d-animation`, `pros-parallax`, `pros-product-visualization`, `pros-isometric`, `pros-claymorphism`, `pros-kinetic-typography`, and `pros-motion-design`: Specialized visual and motion design commands used alongside `pros-design` or directly for a focused request.
 - `pros-debug`: Bug investigation and root-cause analysis.
 - `pros-graph`: Codebase relationship queries.
 - `pros-context`: Optional context optimization (`Headroom`).
